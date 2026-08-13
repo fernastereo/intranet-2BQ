@@ -8,6 +8,7 @@
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Solicitante</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Identificación</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Dirección</th>
+        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Expediente</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Estado</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Asignados</th>
         <th scope="col" class="relative py-3.5 pr-4 pl-3 sm:pr-0">
@@ -52,6 +53,11 @@
           </span>
         </td>
 
+        <!-- Expediente -->
+        <td class="px-3 py-3 text-sm whitespace-nowrap text-gray-700">
+          {{ solicitud.expediente ?? '—' }}
+        </td>
+
         <!-- Estado -->
         <td class="px-3 py-3 text-sm whitespace-nowrap">
           <Badge :color="solicitud.estado?.class">{{ solicitud.estado?.nombre }}</Badge>
@@ -80,7 +86,7 @@
 
       <!-- Estado vacío -->
       <tr v-if="!solicitudes.length">
-        <td colspan="9" class="py-12 text-center text-sm text-gray-400">
+        <td colspan="10" class="py-12 text-center text-sm text-gray-400">
           No se encontraron solicitudes para los filtros seleccionados.
         </td>
       </tr>
