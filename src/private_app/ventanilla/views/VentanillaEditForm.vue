@@ -165,12 +165,11 @@
             </div>
             <div>
               <p class="text-xs text-gray-500 mb-1">Estado</p>
-              <span
-                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold"
-                :class="`bg-${solicitudData.estado?.class}-100 text-${solicitudData.estado?.class}-800`"
-              >
-                {{ solicitudData.estado?.nombre }}
-              </span>
+              <EstadoSelector
+                :solicitud-id="id"
+                :estado="solicitudData.estado"
+                @changed="handleEstadoChanged"
+              />
             </div>
             <div>
               <p class="text-xs text-gray-500 mb-1">Fecha de Creación</p>
@@ -240,6 +239,7 @@
   import ComentariosSection from '@/private_app/ventanilla/shared/components/ComentariosSection.vue'
   import AsignacionesSection from '@/private_app/ventanilla/shared/components/AsignacionesSection.vue'
   import RespuestaSection from '@/private_app/ventanilla/shared/components/RespuestaSection.vue'
+  import EstadoSelector from '@/private_app/ventanilla/shared/components/EstadoSelector.vue'
   import Sticker from '@/shared/components/solicitud/Sticker.vue'
   import { useSolicitudEditForm } from '@/shared/composables/useSolicitudEditForm'
   import { useAppSettings } from '@/shared/composables/useAppSettings'
@@ -341,6 +341,15 @@
 
   const tabHasErrors = (tabId) =>
     tabFields[tabId]?.some(field => !!errors.value[field]) ?? false
+
+  // El API devuelve el nuevo estado y la fila de historial; el historial viene del más reciente al más antiguo
+  function handleEstadoChanged({ estado, historial }) {
+    solicitudData.value = {
+      ...solicitudData.value,
+      estado,
+      historial_estados: [historial, ...(solicitudData.value?.historial_estados ?? [])],
+    }
+  }
 
   function handleEliminarAdjunto(adjunto) {
     solicitudData.value = {

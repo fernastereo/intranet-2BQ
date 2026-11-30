@@ -69,7 +69,11 @@
 
         <!-- Estado -->
         <td class="px-3 py-3 text-sm whitespace-nowrap">
-          <Badge :color="solicitud.estado?.class">{{ solicitud.estado?.nombre }}</Badge>
+          <EstadoSelector
+            :solicitud-id="solicitud.id"
+            :estado="solicitud.estado"
+            @changed="(r) => onEstadoChanged(solicitud, r)"
+          />
         </td>
 
         <!-- Indicadores: adjuntos / comentarios/ historial / respuesta -->
@@ -129,6 +133,7 @@ import {
   ChatBubbleBottomCenterTextIcon,
 } from '@heroicons/vue/20/solid'
 import Badge from '@/shared/components/common/Badge.vue'
+import EstadoSelector from '@/private_app/ventanilla/shared/components/EstadoSelector.vue'
 
 defineProps({
   solicitudes: {
@@ -136,6 +141,13 @@ defineProps({
     required: true,
   },
 })
+
+// Actualiza la fila en memoria con la respuesta del API (el historial va del más reciente al más antiguo).
+// Muta el objeto reactivo de la lista a propósito: evita recargar toda la página tras cambiar un estado.
+const onEstadoChanged = (solicitud, { estado, historial }) => {
+  solicitud.estado = estado
+  solicitud.historial_estados = [historial, ...(solicitud.historial_estados ?? [])]
+}
 
 const titular = (responsables = []) => {
   const t = responsables.find(r => r.tiporesponsable_id === 1)
