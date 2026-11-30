@@ -523,6 +523,34 @@ export const useSolicitudes = () => {
     }
   }
 
+  /** GET /solicitudes/resumen — conteos por estado y origen calculados en SQL sobre todas las solicitudes. */
+  const getResumen = async (vigencia = '') => {
+    apiError.value = null
+
+    try {
+      const url = new URL(`${BASE_API_URL}/solicitudes/resumen`)
+      if (vigencia) url.searchParams.append('vigencia', vigencia)
+
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+      })
+      const data = await response.json()
+
+      if (data.status === 'error') {
+        apiError.value = data.message
+        return null
+      }
+
+      return data.data ?? null
+    } catch (error) {
+      apiError.value = error.message
+      return null
+    }
+  }
+
   /** POST /solicitudes/:id/estado — cambio manual de estado. Devuelve { estado, historial } o null. */
   const cambiarEstado = async (solicitudId, estadoId, observaciones = '') => {
     apiError.value = null
@@ -620,6 +648,7 @@ export const useSolicitudes = () => {
     getSolicitud,
     getSolicitudes,
     getEstados,
+    getResumen,
     cambiarEstado,
     getUsuarios,
     asignarUsuario,
