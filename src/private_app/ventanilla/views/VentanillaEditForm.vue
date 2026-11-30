@@ -296,8 +296,10 @@
 
     let fecha = ''
     let hora = ''
-    if (s.created_at) {
-      const d = new Date(s.created_at)
+    // Se usa fecha + hora (que el backend guarda en hora de Colombia) y no created_at,
+    // porque created_at lo genera MySQL en UTC y se mostraría desfasado en el comprobante.
+    if (s.fecha && s.hora) {
+      const d = new Date(`${s.fecha.slice(0, 10)}T${s.hora}`) // sin zona horaria: se interpreta tal cual
       fecha = d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' })
       hora = d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true })
     } else {

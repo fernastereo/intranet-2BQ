@@ -4,13 +4,28 @@
   <div class="mx-4 my-4 px-4 sm:px-6 lg:px-8">
     <!-- Header -->
     <div class="sm:flex sm:items-center sm:justify-end">
-      <div class="mt-4 sm:mt-0 sm:block md:flex justify-between md:w-md">
-        <div class="flex flex-1 items-center justify-center mb-4 md:mb-0 md:mx-6 md:justify-end">
-          <SearchInput
-            @input="handleLocalSearch"
-            @search="handleApiSearch"
-            placeholder="Buscar solicitud..."
-          />
+      <div class="mt-4 sm:mt-0 md:flex md:items-center md:gap-6">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center md:mb-0">
+          <div class="grid w-full grid-cols-1 sm:w-44 sm:shrink-0">
+            <select
+              v-model="origenFiltro"
+              @change="fetchData(1)"
+              aria-label="Filtrar por origen"
+              class="col-start-1 row-start-1 block w-full appearance-none rounded-md bg-white py-1.5 pr-8 pl-3 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+            >
+              <option value="">Todos los orígenes</option>
+              <option value="web">Web</option>
+              <option value="oficina">Oficina</option>
+            </select>
+            <ChevronDownIcon class="pointer-events-none col-start-1 row-start-1 mr-2 size-5 self-center justify-self-end text-gray-500" aria-hidden="true" />
+          </div>
+          <div class="w-full sm:w-64">
+            <SearchInput
+              @input="handleLocalSearch"
+              @search="handleApiSearch"
+              placeholder="Buscar solicitud..."
+            />
+          </div>
         </div>
         <button
           type="button"
@@ -42,7 +57,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { PlusIcon } from '@heroicons/vue/20/solid'
+import { PlusIcon, ChevronDownIcon } from '@heroicons/vue/20/solid'
 import { useSolicitudes } from '@/shared/composables/useSolicitudes'
 import SolicitudesTable from '@/private_app/ventanilla/components/SolicitudesTable.vue'
 import Pagination from '@/shared/components/common/Pagination.vue'
@@ -59,6 +74,7 @@ const currentPage = ref(1)
 const PAGE_SIZE = 10
 
 const apiSearchTerm = ref('')
+const origenFiltro = ref('')
 
 const filteredSolicitudes = computed(() => {
   const items = solicitudes.value.solicitudes ?? []
@@ -77,7 +93,7 @@ const filteredSolicitudes = computed(() => {
 const fetchData = async (page = 1) => {
   isLoading.value = true
   try {
-    await getSolicitudes(page, PAGE_SIZE, apiSearchTerm.value)
+    await getSolicitudes(page, PAGE_SIZE, apiSearchTerm.value, origenFiltro.value)
     currentPage.value = page
   } finally {
     isLoading.value = false
