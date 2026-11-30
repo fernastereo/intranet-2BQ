@@ -1,6 +1,9 @@
 import { ref } from 'vue'
 import { useAuth } from './useAuth';
 
+// Catálogo de estados compartido entre todas las instancias del composable (se pide una sola vez)
+const estadosCache = ref([])
+
 export const useSolicitudes = () => {
   const BASE_API_URL = import.meta.env.VITE_BASE_API_URL
 
@@ -494,6 +497,59 @@ export const useSolicitudes = () => {
     }
   }
 
+  /** GET /solicitudes/estados — catálogo de estados (proceso ventanilla). Se cachea por sesión de módulo. */
+  const getEstados = async () => {
+    if (estadosCache.value.length) return estadosCache.value
+
+    try {
+      const response = await fetch(`${BASE_API_URL}/solicitudes/estados`, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+      })
+      const data = await response.json()
+
+      if (data.status === 'error') {
+        apiError.value = data.message
+        return []
+      }
+
+      estadosCache.value = Array.isArray(data.data) ? data.data : []
+      return estadosCache.value
+    } catch (error) {
+      apiError.value = error.message
+      return []
+    }
+  }
+
+  /** POST /solicitudes/:id/estado — cambio manual de estado. Devuelve { estado, historial } o null. */
+  const cambiarEstado = async (solicitudId, estadoId, observaciones = '') => {
+    apiError.value = null
+
+    try {
+      const response = await fetch(`${BASE_API_URL}/solicitudes/${solicitudId}/estado`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+        body: JSON.stringify({ estado_id: Number(estadoId), observaciones }),
+      })
+      const data = await response.json()
+
+      if (data.status === 'error') {
+        apiError.value = data.message
+        return null
+      }
+
+      return data.data ?? null
+    } catch (error) {
+      apiError.value = error.message
+      return null
+    }
+  }
+
   const getSolicitudes = async (page = 1, pageSize = 10, search = '', origen = '') => {
     apiError.value = null;
     loading.value = true;
@@ -563,6 +619,8 @@ export const useSolicitudes = () => {
     verificarOTP,
     getSolicitud,
     getSolicitudes,
+    getEstados,
+    cambiarEstado,
     getUsuarios,
     asignarUsuario,
     desasignarUsuario,

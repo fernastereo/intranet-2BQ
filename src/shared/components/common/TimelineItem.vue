@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-start gap-3" :class="isLast ? '' : 'pb-6'">
-    <div class="relative flex flex-col items-center">
+    <div class="relative flex flex-col items-center self-stretch">
       <div
         class="w-3 h-3 rounded-full border-2 flex-shrink-0"
         :class="active ? 'bg-[#1A4972] border-[#1A4972]' : 'bg-white border-gray-300'"
