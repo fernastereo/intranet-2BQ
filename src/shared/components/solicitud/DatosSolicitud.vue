@@ -77,7 +77,7 @@
     origen: String
   })
 
-  const emit = defineEmits(['update:requiereExpediente'])
+  const emit = defineEmits(['update:requiereExpediente', 'update:requiereRespuesta'])
 
   const form = defineModel('form', { required: true })
 
@@ -97,6 +97,8 @@
     const requiere = sub?.incorporaexpediente ?? false
     if (!requiere) form.value.expediente = ''
     emit('update:requiereExpediente', requiere)
+    // Sin subcategoría cargada se asume que requiere respuesta (no se bloquea nada)
+    emit('update:requiereRespuesta', sub ? !!Number(sub.requiererespuesta) : true)
   })
   onMounted(() => getCategoriaDocumentos(props.origen))
 </script>

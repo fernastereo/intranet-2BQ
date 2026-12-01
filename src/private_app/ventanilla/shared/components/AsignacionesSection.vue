@@ -77,11 +77,16 @@
   import { useAuth } from '@/shared/composables/useAuth'
   const props = defineProps({
     solicitudId: { type: [String, Number], required: true },
+    // Mensaje que impide asignar (por ejemplo, falta el expediente). null = se puede asignar.
+    bloqueo: { type: String, default: null },
   })
   
   const asignados = defineModel('asignados', { type: Array, default: () => [] })
   
-  const { getUsuarios, asignarUsuario, desasignarUsuario, asignacionesLoading, apiError } = useSolicitudes()
+  const { getUsuarios, asignarUsuario, desasignarUsuario, cambiarEstado, asignacionesLoading, apiError } = useSolicitudes()
+
+  // estado-cambiado: mismo payload { estado, historial } que emite EstadoSelector, para que la vista actualice el estado
+  const emit = defineEmits(['estado-cambiado'])
   const { getUserInitials } = useAuth()
 
   const usuarios = ref([])
@@ -108,6 +113,11 @@
   const agregar = async () => {
     if (!usuarioSeleccionado.value) return
 
+    if (props.bloqueo) {
+      await Swal.fire({ icon: 'warning', title: 'No se puede asignar aún', text: props.bloqueo, confirmButtonColor: '#FFA800' })
+      return
+    }
+
     const resultado = await asignarUsuario(props.solicitudId, usuarioSeleccionado.value)
     if (!resultado) {
       await Swal.fire({
@@ -119,8 +129,32 @@
       return
     }
 
-    asignados.value = [...asignados.value, resultado]
+    const { cierre_estado_id: cierreEstadoId, ...asignado } = resultado
+    asignados.value = [...asignados.value, asignado]
     usuarioSeleccionado.value = null
+
+    if (cierreEstadoId) await ofrecerCierre(cierreEstadoId)
+  }
+
+  // Solicitudes cuya subcategoría no requiere respuesta: tras asignarlas se ofrece cerrarlas
+  const ofrecerCierre = async (estadoId) => {
+    const { isConfirmed } = await Swal.fire({
+      icon: 'question',
+      title: '¿Cerrar la solicitud?',
+      text: 'Este tipo de solicitud no requiere respuesta. ¿Desea cerrarla ahora?',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, cerrar',
+      cancelButtonText: 'No, dejarla abierta',
+      confirmButtonColor: '#1A4972',
+    })
+    if (!isConfirmed) return
+
+    const result = await cambiarEstado(props.solicitudId, estadoId)
+    if (!result) {
+      await Swal.fire({ icon: 'error', title: 'No se pudo cerrar la solicitud', text: apiError.value || 'Error inesperado' })
+      return
+    }
+    emit('estado-cambiado', result)
   }
 
   const quitar = async (userId) => {

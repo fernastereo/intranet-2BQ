@@ -91,6 +91,7 @@
                 :errors="errors"
                 origen="oficina"
                 @update:requiereExpediente="requiereExpediente = $event"
+                @update:requiereRespuesta="requiereRespuesta = $event"
               />
             </div>
 
@@ -212,6 +213,8 @@
         <AsignacionesSection
           :solicitud-id="id"
           v-model:asignados="solicitudData.asignados"
+          :bloqueo="bloqueoAsignacion"
+          @estado-cambiado="handleEstadoChanged"
         />
 
         <!-- Línea de tiempo -->
@@ -342,6 +345,24 @@
       return respuestaSectionRef.value?.loading ?? false
     }
     return loading.value
+  })
+
+  // Subcategorías que no requieren respuesta: solo se pueden asignar con el expediente diligenciado Y guardado.
+  // Se valida contra lo que hay en pantalla (el backend valida además contra lo guardado en la BD).
+  const requiereRespuesta = ref(true)
+  const bloqueoAsignacion = computed(() => {
+    if (requiereRespuesta.value) return null
+
+    const enPantalla = (form.value.expediente ?? '').trim()
+    const guardado = (solicitudData.value?.expediente ?? '').trim()
+
+    if (!enPantalla) {
+      return 'Esta solicitud no requiere respuesta y se incorpora a un expediente. Diligencie el número de expediente (pestaña Solicitud) y guarde antes de asignarla.'
+    }
+    if (enPantalla !== guardado) {
+      return 'El número de expediente digitado aún no está guardado. Guarde la solicitud antes de asignarla.'
+    }
+    return null
   })
 
   const tabHasErrors = (tabId) =>
