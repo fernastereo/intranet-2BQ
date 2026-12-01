@@ -7,8 +7,8 @@
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Origen</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Categoría</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Titular</th>
-        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Teléfono</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Email</th>
+        <th scope="col" class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900">Asignados</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Estado</th>
         <th scope="col" class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900">
           <span class="sr-only">Indicadores</span>
@@ -57,14 +57,14 @@
           {{ titular(solicitud.responsables) }}
         </td>
 
-        <!-- Teléfono -->
-        <td class="px-3 py-3 text-sm whitespace-nowrap text-gray-700">
-          {{ solicitud.telefono || '—' }}
-        </td>
-
         <!-- Email -->
         <td class="px-3 py-3 text-sm whitespace-nowrap text-gray-700 max-w-[160px]">
           <span class="truncate block" :title="solicitud.email">{{ solicitud.email || '—' }}</span>
+        </td>
+
+        <!-- Asignados (avatares) -->
+        <td class="px-3 py-3 text-center text-sm whitespace-nowrap">
+          <AvatarStack :usuarios="solicitud.asignados ?? []" />
         </td>
 
         <!-- Estado -->
@@ -133,6 +133,7 @@ import {
   ChatBubbleBottomCenterTextIcon,
 } from '@heroicons/vue/20/solid'
 import Badge from '@/shared/components/common/Badge.vue'
+import AvatarStack from '@/shared/components/common/AvatarStack.vue'
 import EstadoSelector from '@/private_app/ventanilla/shared/components/EstadoSelector.vue'
 
 defineProps({
