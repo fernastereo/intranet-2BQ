@@ -207,11 +207,7 @@
 import { ref, computed, onMounted } from 'vue'
 import {
   DocumentTextIcon,
-  DocumentCheckIcon,
   InboxIcon,
-  ClockIcon,
-  CheckBadgeIcon,
-  XCircleIcon,
   UserCircleIcon,
   ArrowTrendingUpIcon,
 } from '@heroicons/vue/24/outline'
@@ -231,9 +227,9 @@ const vigencias = ref([]) // se llena con la primera carga y se conserva al filt
 
 const normalizar = (str) => (str ?? '').trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
-// Estados con tarjeta propia (por nombre). Todo estado que no sea de estos cuenta como "En trámite",
+// Estados que ya no requieren trabajo (por nombre). Todo estado que no sea de estos cuenta como "Abierta",
 // así un estado intermedio nuevo se suma solo sin tocar el dashboard.
-const ESTADOS_FINALES = ['recibido', 'respuesta generada', 'cerrado', 'cancelado']
+const ESTADOS_FINALES = ['respuesta generada', 'cerrado', 'cancelado']
 
 // Clases estáticas (Tailwind no detecta clases armadas con interpolación) según `class` del estado en BD
 const BAR_COLORS = {
@@ -248,11 +244,8 @@ const barColor = (cls) => BAR_COLORS[cls] ?? 'bg-[#1A4972]'
 
 const porEstado = computed(() => resumen.value?.por_estado ?? [])
 
-const totalDe = (nombre) =>
-  porEstado.value.find((e) => normalizar(e.nombre) === nombre)?.total ?? 0
-
 const cards = computed(() => {
-  const enTramite = porEstado.value
+  const abiertas = porEstado.value
     .filter((e) => !ESTADOS_FINALES.includes(normalizar(e.nombre)))
     .reduce((acc, e) => acc + e.total, 0)
 
@@ -264,11 +257,7 @@ const cards = computed(() => {
 
   return [
     { label: 'Total Solicitudes', value: resumen.value?.total ?? 0, icon: DocumentTextIcon, iconBg: 'bg-[#1A4972]/10', iconColor: 'text-[#1A4972]' },
-    { label: 'Recibido', value: totalDe('recibido'), icon: InboxIcon, iconBg: 'bg-yellow-100', iconColor: 'text-yellow-600' },
-    { label: 'En trámite', value: enTramite, icon: ClockIcon, iconBg: 'bg-blue-100', iconColor: 'text-blue-600' },
-    { label: 'Respuesta Generada', value: totalDe('respuesta generada'), icon: DocumentCheckIcon, iconBg: 'bg-green-100', iconColor: 'text-green-600' },
-    { label: 'Cerrado', value: totalDe('cerrado'), icon: CheckBadgeIcon, iconBg: 'bg-gray-100', iconColor: 'text-gray-600' },
-    { label: 'Cancelado', value: totalDe('cancelado'), icon: XCircleIcon, iconBg: 'bg-red-100', iconColor: 'text-red-600' },
+    { label: 'Abiertas', value: abiertas, hint: 'Pendientes de respuesta', icon: InboxIcon, iconBg: 'bg-yellow-100', iconColor: 'text-yellow-600' },
     { label: 'Mis asignadas', value: mis?.total ?? 0, hint: misDetalle || 'Sin solicitudes asignadas', icon: UserCircleIcon, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-600' },
     {
       label: 'Tiempo de respuesta',
