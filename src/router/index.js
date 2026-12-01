@@ -132,6 +132,12 @@ const router = createRouter({
             },
           ],
         },
+        {
+          path: 'perfil',
+          name: 'perfil',
+          component: () => import('@/private_app/perfil/views/PerfilView.vue'),
+          meta: { breadcrumb: 'Mi perfil' },
+        },
       ],
     },
     {

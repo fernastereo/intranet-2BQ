@@ -3,6 +3,9 @@ import { ref, computed, readonly } from 'vue'
 const token = ref(localStorage.getItem('token') || null)
 const user = ref(JSON.parse(localStorage.getItem('user')) || null)
 const authError = ref('')
+// Perfil completo del usuario (nombre, avatar...) compartido por la app. Lo llena useProfile y se limpia al cerrar
+// sesión para que otro usuario que inicie sesión sin recargar la página no vea los datos del anterior.
+const profile = ref(null)
 let isTokenVerified = false
 
 export const useAuth = () => {
@@ -16,6 +19,7 @@ export const useAuth = () => {
   }
 
   const setUser = (newUser) => {
+    if (!newUser) profile.value = null
     user.value = newUser
     localStorage.setItem('user', JSON.stringify(newUser))
   }
@@ -191,6 +195,7 @@ export const useAuth = () => {
 
   return {
     user: readonly(user),
+    profile,
     token: readonly(token),
     authError,
     isAuthenticated,
