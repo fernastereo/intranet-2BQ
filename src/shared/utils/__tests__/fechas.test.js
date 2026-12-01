@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { parseUtc, formatDateTimeUtc, formatDateUtc, formatFechaHoraLocal } from '../fechas'
+import { describe, it, expect, vi } from 'vitest'
+import { parseUtc, formatDateTimeUtc, formatDateUtc, formatFechaHoraLocal, hoyColombia } from '../fechas'
 
 describe('fechas', () => {
   it('interpreta created_at (UTC sin zona) como UTC, no como hora local del navegador', () => {
@@ -29,6 +29,15 @@ describe('fechas', () => {
 
   it('formatFechaHoraLocal no convierte la zona: fecha y hora ya son de Colombia', () => {
     expect(formatFechaHoraLocal('2026-11-24', '11:05:47')).toMatch(/11:05/)
+  })
+
+  it('hoyColombia devuelve YYYY-MM-DD y sigue la fecha de Colombia, no la del navegador', () => {
+    expect(hoyColombia()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    // 02:00 UTC del 27 sigue siendo el 26 en Colombia
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-27T02:00:00Z'))
+    expect(hoyColombia()).toBe('2026-11-26')
+    vi.useRealTimers()
   })
 
   it('devuelve "-" cuando no hay fecha', () => {
