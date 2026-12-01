@@ -110,7 +110,12 @@
 
             <!-- Tab: Respuesta -->
             <div v-show="activeTab === 'respuesta'" class="animate-fadeIn">
-              <RespuestaSection ref="respuestaSectionRef" :solicitudId="id" v-model:respuesta="solicitudData.respuesta" />
+              <RespuestaSection
+                ref="respuestaSectionRef"
+                :solicitudId="id"
+                v-model:respuesta="solicitudData.respuesta"
+                @estado-changed="handleEstadoChanged"
+              />
             </div>
 
           </div>

@@ -578,7 +578,7 @@ export const useSolicitudes = () => {
     }
   }
 
-  const getSolicitudes = async (page = 1, pageSize = 10, search = '', origen = '') => {
+  const getSolicitudes = async (page = 1, pageSize = 10, search = '', origen = '', asignado = '') => {
     apiError.value = null;
     loading.value = true;
 
@@ -588,6 +588,7 @@ export const useSolicitudes = () => {
       url.searchParams.append('pageSize', pageSize);
       if (search) url.searchParams.append('search', search);
       if (origen) url.searchParams.append('origen', origen);
+      if (asignado) url.searchParams.append('asignado', asignado); // 'me' = solo las asignadas al usuario actual
 
       const response = await fetch(url, {
         headers: {

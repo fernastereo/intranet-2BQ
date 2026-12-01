@@ -6,6 +6,21 @@
     <div class="sm:flex sm:items-center sm:justify-end">
       <div class="mt-4 sm:mt-0 md:flex md:items-center md:gap-6">
         <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center md:mb-0">
+          <SwitchGroup as="div" class="flex shrink-0 items-center gap-2">
+            <Switch
+              :model-value="soloMias"
+              @update:model-value="onToggleMias"
+              :class="soloMias ? 'bg-[#1A4972]' : 'bg-gray-300'"
+              class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-2 focus:outline-offset-2 focus:outline-indigo-600"
+            >
+              <span
+                aria-hidden="true"
+                :class="soloMias ? 'translate-x-4' : 'translate-x-0.5'"
+                class="inline-block size-4 rounded-full bg-white shadow transition-transform duration-200"
+              />
+            </Switch>
+            <SwitchLabel class="cursor-pointer text-sm text-gray-700 select-none">Solo mis asignadas</SwitchLabel>
+          </SwitchGroup>
           <div class="grid w-full grid-cols-1 sm:w-44 sm:shrink-0">
             <select
               v-model="origenFiltro"
@@ -56,7 +71,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
+import { Switch, SwitchGroup, SwitchLabel } from '@headlessui/vue'
 import { PlusIcon, ChevronDownIcon } from '@heroicons/vue/20/solid'
 import { useSolicitudes } from '@/shared/composables/useSolicitudes'
 import SolicitudesTable from '@/private_app/ventanilla/components/SolicitudesTable.vue'
@@ -66,6 +82,7 @@ import SearchInput from '@/shared/components/common/SearchInput.vue'
 import PageHeader from '@/shared/components/common/PageHeader.vue'
 
 const router = useRouter()
+const route = useRoute()
 const { getSolicitudes, solicitudes } = useSolicitudes()
 
 const isLoading = ref(false)
@@ -75,6 +92,8 @@ const PAGE_SIZE = 10
 
 const apiSearchTerm = ref('')
 const origenFiltro = ref('')
+// "Solo mis asignadas": se puede activar desde el dashboard con ?asignado=me y se conserva en la URL
+const soloMias = ref(route.query.asignado === 'me')
 
 const filteredSolicitudes = computed(() => {
   const items = solicitudes.value.solicitudes ?? []
@@ -93,11 +112,17 @@ const filteredSolicitudes = computed(() => {
 const fetchData = async (page = 1) => {
   isLoading.value = true
   try {
-    await getSolicitudes(page, PAGE_SIZE, apiSearchTerm.value, origenFiltro.value)
+    await getSolicitudes(page, PAGE_SIZE, apiSearchTerm.value, origenFiltro.value, soloMias.value ? 'me' : '')
     currentPage.value = page
   } finally {
     isLoading.value = false
   }
+}
+
+const onToggleMias = (valor) => {
+  soloMias.value = valor
+  router.replace({ query: soloMias.value ? { ...route.query, asignado: 'me' } : { ...route.query, asignado: undefined } })
+  fetchData(1)
 }
 
 const handleLocalSearch = (value) => {

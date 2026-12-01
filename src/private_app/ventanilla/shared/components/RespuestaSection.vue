@@ -182,6 +182,9 @@
 
   const respuesta = defineModel('respuesta', { default: null })
 
+  // estado-changed: { estado, historial } cuando guardar la respuesta cambia el estado de la solicitud
+  const emit = defineEmits(['estado-changed'])
+
   const { crearRespuesta, editarRespuesta, respuestaLoading, apiError } = useSolicitudes()
 
   // ─── Constantes (solo para vista de lectura) ────────────────────────────────
@@ -271,8 +274,11 @@
       return false
     }
 
-    respuesta.value = resultado
+    // Al crear la respuesta el backend pasa la solicitud a "Respuesta Generada" y lo informa en cambio_estado
+    const { cambio_estado, ...datosRespuesta } = resultado
+    respuesta.value = datosRespuesta
     editando.value  = false
+    if (cambio_estado) emit('estado-changed', cambio_estado)
 
     await Swal.fire({
       icon: 'success',
