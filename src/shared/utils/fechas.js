@@ -17,6 +17,10 @@ const LOCALE = 'es-CO'
 
 const tieneZona = (s) => /(Z|[+-]\d{2}:?\d{2})$/i.test(s)
 
+/** Fecha de hoy en Colombia como "YYYY-MM-DD" (para inputs type="date" y filtros), sin importar la zona del navegador. */
+export const hoyColombia = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+
 /**
  * Convierte un timestamp del API (UTC, normalmente sin zona) en un Date correcto.
  * Devuelve null si el valor está vacío o no es una fecha válida.

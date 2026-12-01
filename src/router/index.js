@@ -124,6 +124,12 @@ const router = createRouter({
               component: () => import('@/private_app/reportes/views/ReporteSolicitudesRecibidasView.vue'),
               meta: { breadcrumb: 'Solicitudes Recibidas' },
             },
+            {
+              path: 'asignaciones',
+              name: 'reporte-asignaciones',
+              component: () => import('@/private_app/reportes/views/ReporteAsignacionesView.vue'),
+              meta: { breadcrumb: 'Asignaciones por usuario' },
+            },
           ],
         },
       ],

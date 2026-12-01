@@ -110,7 +110,75 @@ export const useReportes = () => {
     }
   }
 
+  // ─── Asignaciones por usuario y fecha ─────────────────────────────────────────
+
+  const asignaciones = ref({ usuario: null, desde: '', hasta: '', total: 0, solicitudes: [] })
+  const enviando = ref(false)
+
+  const getAsignaciones = async ({ userId, desde, hasta }) => {
+    apiError.value = null
+    loading.value = true
+
+    try {
+      const params = new URLSearchParams({ user_id: userId, desde, hasta })
+      const response = await fetch(`${BASE_API_URL}/reportes/asignaciones?${params}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+      })
+      const data = await response.json()
+
+      if (data.status === 'error') {
+        apiError.value = data.message
+        return null
+      }
+
+      asignaciones.value = data.data
+      return asignaciones.value
+    } catch (error) {
+      apiError.value = error.message
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /** Envía por correo al usuario consultado el listado de sus solicitudes asignadas en el periodo. */
+  const enviarAsignaciones = async ({ userId, desde, hasta }) => {
+    apiError.value = null
+    enviando.value = true
+
+    try {
+      const response = await fetch(`${BASE_API_URL}/reportes/asignaciones/enviar`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token.value}`,
+        },
+        body: JSON.stringify({ user_id: Number(userId), desde, hasta }),
+      })
+      const data = await response.json()
+
+      if (data.status === 'error') {
+        apiError.value = data.message
+        return null
+      }
+
+      return data.data ?? {}
+    } catch (error) {
+      apiError.value = error.message
+      return null
+    } finally {
+      enviando.value = false
+    }
+  }
+
   return {
+    asignaciones,
+    enviando,
+    getAsignaciones,
+    enviarAsignaciones,
     reporte,
     loading,
     exportLoading,

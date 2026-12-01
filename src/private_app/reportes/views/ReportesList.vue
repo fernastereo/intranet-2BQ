@@ -43,7 +43,7 @@
 
 <script setup>
 import { RouterLink } from 'vue-router'
-import { PlusIcon, ArrowRightIcon, DocumentChartBarIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, ArrowRightIcon, DocumentChartBarIcon, UserGroupIcon } from '@heroicons/vue/24/outline'
 import PageHeader from '@/shared/components/common/PageHeader.vue'
 
 const informesDisponibles = [
@@ -53,6 +53,13 @@ const informesDisponibles = [
     descripcion: 'Solicitudes ingresadas por ventanilla, filtrables por fecha, estado, categoría y asignado.',
     icon: DocumentChartBarIcon,
     to: { name: 'reporte-solicitudes-recibidas' },
+  },
+  {
+    name: 'asignaciones',
+    titulo: 'Asignaciones por usuario',
+    descripcion: 'Solicitudes asignadas a un usuario por día o rango de fechas, con envío del listado por correo.',
+    icon: UserGroupIcon,
+    to: { name: 'reporte-asignaciones' },
   },
 ]
 </script>
