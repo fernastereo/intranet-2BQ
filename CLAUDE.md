@@ -262,6 +262,19 @@ ESTADOS_COLOR  // recibido → 'bg-blue-100 text-blue-800', aprobada → 'bg-gre
 - Alertas al usuario siempre con SweetAlert2 (`Swal.fire(...)`)
 - Imports con alias `@` → `src/`
 
+### Fechas y zonas horarias (regla obligatoria)
+
+MySQL corre en **UTC** y PHP en **America/Bogota**, así que el API entrega dos tipos de valores:
+
+| Tipo de dato | Ejemplos | Zona real | Cómo mostrarlo |
+|---|---|---|---|
+| Timestamp de BD (`DATETIME`) | `created_at`, `updated_at` | **UTC**, llega como `"2026-11-26 21:15:57"` sin zona | `formatDateTimeUtc` / `formatDateUtc` / `parseUtc` |
+| `fecha` (DATE) + `hora` (TIME) | `solicitud.fecha`, `solicitud.hora`, `historial_estados` | **Hora de Colombia** (los escribe PHP) | Mostrar tal cual, o `formatFechaHoraLocal(fecha, hora)` |
+
+- **Nunca** usar `new Date(created_at)` ni `toLocaleString` directo sobre un timestamp de BD: el navegador lo toma como hora local y sale desfasado 5 h.
+- Todas las utilidades están en `src/shared/utils/fechas.js` (con tests en `__tests__/`) y siempre muestran hora de Colombia, sin importar la zona del navegador.
+- Para el comprobante/sello se usa `fecha` + `hora` (no `created_at`).
+
 ---
 
 ## Partes sin implementar (placeholders)
