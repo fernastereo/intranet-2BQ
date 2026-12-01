@@ -51,7 +51,7 @@
         <h3 class="text-sm font-semibold text-gray-900 mb-3">
           Mis solicitudes
           <span class="text-sm font-normal text-gray-500">
-            ({{ misSolicitudes.length }}{{ (resumen?.mis_asignadas?.total ?? 0) > misSolicitudes.length ? ` de ${resumen.mis_asignadas.total}` : '' }})
+            ({{ totalMisSolicitudes }})
           </span>
         </h3>
         <div v-if="misSolicitudes.length" class="overflow-x-auto">
@@ -81,6 +81,15 @@
               </tr>
             </tbody>
           </table>
+          <!-- El dashboard muestra solo las 4 más recientes; el resto está en Ventanilla filtrada por mis asignadas -->
+          <div v-if="totalMisSolicitudes > misSolicitudes.length" class="mt-3 text-right">
+            <RouterLink
+              :to="{ name: 'ventanilla', query: { asignado: 'me' } }"
+              class="text-xs font-semibold text-[#1A4972] hover:underline"
+            >
+              Ver todas ({{ totalMisSolicitudes }}) →
+            </RouterLink>
+          </div>
         </div>
         <p v-else class="text-sm text-gray-500 py-2">No tienes solicitudes asignadas.</p>
       </div>
@@ -310,6 +319,7 @@ const origen = computed(() => {
 })
 
 const misSolicitudes = computed(() => resumen.value?.mis_asignadas?.solicitudes ?? [])
+const totalMisSolicitudes = computed(() => resumen.value?.mis_asignadas?.total ?? 0)
 
 const fetchData = async ({ silent = false } = {}) => {
   if (!silent) isLoading.value = true
