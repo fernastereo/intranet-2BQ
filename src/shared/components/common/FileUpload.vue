@@ -31,7 +31,7 @@
         <p class="text-sm font-medium text-text">
           Arrastre archivos aqui o <span class="text-primary underline">haga clic para seleccionar</span>
         </p>
-        <p class="text-xs text-text-muted mt-1">PDF, JPG, PNG hasta 6 MB por archivo</p>
+        <p class="text-xs text-text-muted mt-1">PDF, JPG, PNG hasta {{ MAX_FILE_MB }} MB por archivo</p>
       </div>
     </div>
 
@@ -89,7 +89,9 @@
     'update:modelValue': [files: File[]]
   }>()
 
-  const MAX_FILE_SIZE = 6 * 1024 * 1024 // 6 MB
+  // Debe coincidir con SolicitudController::MAX_UPLOAD_BYTES en el backend (10 MB por archivo)
+  const MAX_FILE_MB = 10
+  const MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024
 
   const fileInput = ref<HTMLInputElement | null>(null)
   const isDragging = ref(false)
@@ -126,7 +128,7 @@
 
     if (oversized.length > 0) {
       const names = oversized.map(f => f.name).join(', ')
-      sizeError.value = `El siguiente archivo supera el límite de 10 MB y no fue agregado: ${names}`
+      sizeError.value = `Supera el límite de ${MAX_FILE_MB} MB y no fue agregado: ${names}`
     }
 
     if (valid.length > 0) {
