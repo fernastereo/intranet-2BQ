@@ -378,6 +378,7 @@ import { useCategoriaDocumentos } from '@/shared/composables/useCategoriaDocumen
 import { useTiposResponsable } from '@/shared/composables/useTiposResponsable'
 import { useAuth } from '@/shared/composables/useAuth'
 import { useRoute } from 'vue-router'
+import { formatDateUtc, formatDateTimeUtc } from '@/shared/utils/fechas'
 import TimelineItem from '@/shared/components/common/TimelineItem.vue'
 import FileUpload from '@/shared/components/common/FileUpload.vue'
 import { useAppSettings } from '@/shared/composables/useAppSettings'
@@ -441,21 +442,9 @@ const formatFileSize = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return '-'
-  return new Date(dateStr).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' })
-}
-
-function formatDateTime(dateTimeStr) {
-  if (!dateTimeStr) return '-'
-  return new Date(dateTimeStr).toLocaleString('es-CO', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
+// created_at llega en UTC sin zona: se convierte a hora de Colombia (ver shared/utils/fechas.js)
+const formatDate = formatDateUtc
+const formatDateTime = formatDateTimeUtc
 
 function formatDateOnly(dateTimeStr) {
   if (!dateTimeStr) return ''

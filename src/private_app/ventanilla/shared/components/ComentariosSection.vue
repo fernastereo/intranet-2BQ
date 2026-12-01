@@ -130,6 +130,7 @@
 <script setup>
   import { ref } from 'vue'
   import { useSolicitudes } from '@/shared/composables/useSolicitudes'
+  import { formatDateTimeUtc } from '@/shared/utils/fechas'
   import ComentarioIcon from '@/shared/components/common/icons/ComentarioIcon.vue'
   import { PencilSquareIcon } from '@heroicons/vue/20/solid'
 
@@ -195,13 +196,6 @@
     emit('update:modelValue', comentarios.value)
   }
 
-  const formatFechaHora = (fechaISO) => {
-    return new Date(fechaISO).toLocaleString('es-CO', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
+  // created_at llega en UTC sin zona: se convierte a hora de Colombia (ver shared/utils/fechas.js)
+  const formatFechaHora = (fecha) => formatDateTimeUtc(fecha, { month: 'short' })
 </script>

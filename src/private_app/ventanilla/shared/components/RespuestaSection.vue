@@ -174,6 +174,7 @@
   } from '@heroicons/vue/24/outline'
   import FileUpload from '@/shared/components/common/FileUpload.vue'
   import { useSolicitudes } from '@/shared/composables/useSolicitudes'
+  import { formatDateTimeUtc } from '@/shared/utils/fechas'
 
   const props = defineProps({
     solicitudId: { type: [String, Number], required: true },
@@ -290,13 +291,8 @@
 
   // ─── Utilidades ─────────────────────────────────────────────────────────────
 
-  function formatDateTime(str) {
-    if (!str) return '-'
-    return new Date(str).toLocaleString('es-CO', {
-      year: 'numeric', month: 'long', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    })
-  }
+  // created_at llega en UTC sin zona: se convierte a hora de Colombia (ver shared/utils/fechas.js)
+  const formatDateTime = formatDateTimeUtc
 
   function formatDateOnly(str) {
     if (!str) return '-'

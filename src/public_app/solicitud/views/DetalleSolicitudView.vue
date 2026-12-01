@@ -272,6 +272,7 @@
   import { useRouter } from 'vue-router'
   import DataField from '@/shared/components/common/DataField.vue'
   import TimelineItem from '@/shared/components/common/TimelineItem.vue'
+  import { formatDateUtc, formatDateTimeUtc } from '@/shared/utils/fechas'
   import { useAppSettings } from '@/shared/composables/useAppSettings'
 
 // 2. Composables
@@ -297,23 +298,9 @@
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
   }
 
-  function formatDate(dateStr?: string): string {
-    if (!dateStr) return '-'
-    const date = new Date(dateStr)
-    return date.toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' })
-  }
-
-  function formatDateTime(dateTimeStr?: string): string {
-    if (!dateTimeStr) return '-'
-    const date = new Date(dateTimeStr)
-    return date.toLocaleString('es-CO', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  }
+  // created_at llega en UTC sin zona: se convierte a hora de Colombia (ver shared/utils/fechas.js)
+  const formatDate = (dateStr?: string): string => formatDateUtc(dateStr)
+  const formatDateTime = (dateTimeStr?: string): string => formatDateTimeUtc(dateTimeStr)
 
   function formatDateOnly(dateTimeStr?: string): string {
     if (!dateTimeStr) return ''
