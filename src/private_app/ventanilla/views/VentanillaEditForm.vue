@@ -115,6 +115,7 @@
                 ref="respuestaSectionRef"
                 :solicitudId="id"
                 v-model:respuesta="solicitudData.respuesta"
+                v-model:radicado-salida="solicitudData.radicado_salida"
                 @estado-changed="handleEstadoChanged"
               />
             </div>
@@ -188,6 +189,10 @@
               <p class="text-sm text-gray-900 capitalize">
                 {{ solicitudData.origen === 'web' ? 'Web' : solicitudData.usuario_receptor?.nombre }}
               </p>
+            </div>
+            <div v-if="solicitudData.radicado_salida">
+              <p class="text-xs text-gray-500 mb-1">Radicado de salida</p>
+              <p class="text-sm font-bold font-mono text-[#1A4972]">{{ solicitudData.radicado_salida }}</p>
             </div>
             <div class="flex flex-row gap-16">
               <div>
