@@ -135,10 +135,18 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useSolicitudes } from '@/shared/composables/useSolicitudes'
 
 const router = useRouter()
+const route = useRoute()
+
+// Enlaces de correos y QR: /consultar?vigencia=2026&numerosolicitud=33 → prellena esos campos.
+// Solo se aceptan dígitos; el correo no se prellena porque es la verificación de identidad.
+const queryDigits = (v: unknown): string => {
+  const value = Array.isArray(v) ? v[0] : v
+  return typeof value === 'string' && /^\d{1,10}$/.test(value.trim()) ? value.trim() : ''
+}
 
 const {
   solicitarOTP,
@@ -152,8 +160,8 @@ const errorMessage = ref('')
 const otpError = ref('')
 
 const consultaForm = ref({
-  numerosolicitud: '',
-  vigencia: '',
+  numerosolicitud: queryDigits(route.query.numerosolicitud),
+  vigencia: queryDigits(route.query.vigencia),
   email: ''
 })
 

@@ -14,6 +14,9 @@
           <div>
             <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">Detalle de Solicitud</h1>
             <p v-if="solicitud" class="mt-1 text-blue-200 font-mono text-sm">{{ settings.prefijo_ventanilla }}-{{ solicitud.vigencia }}-{{ solicitud.numerosolicitud.toString().padStart(4, '0') }}</p>
+            <p v-if="solicitud?.radicado_salida" class="mt-1 text-blue-200 text-sm">
+              Radicado de salida: <span class="font-mono font-semibold text-white">{{ solicitud.radicado_salida }}</span>
+            </p>
           </div>
           <span
             v-if="solicitud"
@@ -132,34 +135,6 @@
             </div>
           </section>
 
-          <!-- Comentarios -->
-          <section class="bg-white rounded-lg shadow-sm p-6">
-            <h2 class="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
-              <svg class="w-5 h-5 text-[#1A4972]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-              Comentarios y Seguimiento
-              <span class="text-xs font-normal text-gray-500">({{ solicitud.comentarios?.length || 0 }})</span>
-            </h2>
-            <div v-if="solicitud.comentarios && solicitud.comentarios.length > 0" class="flex flex-col gap-4">
-              <div
-                v-for="comentario in solicitud.comentarios"
-                :key="comentario.id"
-                class="relative pl-6 border-l-2 border-blue-200"
-              >
-                <div class="absolute left-0 top-0 w-3 h-3 rounded-full bg-[#1A4972] -translate-x-[7px]"></div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-sm font-semibold text-gray-900">{{ comentario.nombre }}</span>
-                  <span class="text-xs text-gray-500">{{ formatDate(comentario.created_at) }}</span>
-                </div>
-                <p class="text-sm text-gray-600 leading-relaxed">{{ comentario.contenido }}</p>
-              </div>
-            </div>
-            <div v-else class="text-center py-8">
-              <p class="text-sm text-gray-500">Aun no hay comentarios para esta solicitud.</p>
-            </div>
-          </section>
-
           <!-- Respuesta Final -->
           <section v-if="solicitud.respuesta" class="rounded-lg shadow-sm p-6 border-2 border-[#1A4972]/20 bg-[#1A4972]/5">
             <h2 class="text-lg font-bold text-[#1A4972] mb-5 flex items-center gap-2">
@@ -170,6 +145,9 @@
               Respuesta Final
             </h2>
             <div class="flex flex-col gap-4">
+              <p v-if="solicitud.radicado_salida" class="text-sm text-gray-700">
+                Radicado de salida: <span class="font-mono font-semibold text-[#1A4972]">{{ solicitud.radicado_salida }}</span>
+              </p>
               <p class="text-sm leading-relaxed text-gray-900">
                 {{ solicitud.respuesta.contenido }}
               </p>
