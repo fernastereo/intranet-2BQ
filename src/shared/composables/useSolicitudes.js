@@ -290,6 +290,32 @@ export const useSolicitudes = () => {
 
   const respuestaLoading = ref(false)
 
+  /** POST /solicitudes/:id/radicado-salida — reserva el consecutivo de salida (idempotente). */
+  const generarRadicadoSalida = async (solicitudId) => {
+    apiError.value = null
+    respuestaLoading.value = true
+
+    try {
+      const response = await fetch(`${BASE_API_URL}/solicitudes/${solicitudId}/radicado-salida`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token.value}` },
+      })
+      const data = await response.json()
+
+      if (data.status === 'error') {
+        apiError.value = data.message
+        return null
+      }
+
+      return data.data ?? data
+    } catch (error) {
+      apiError.value = error.message
+      return null
+    } finally {
+      respuestaLoading.value = false
+    }
+  }
+
   const crearRespuesta = async (solicitudId, payload) => {
     apiError.value = null
     respuestaLoading.value = true
@@ -637,6 +663,7 @@ export const useSolicitudes = () => {
     respuestaLoading,
     crearSolicitud,
     crearRespuesta,
+    generarRadicadoSalida,
     editarRespuesta,
     eliminarRespuesta,
     actualizarSolicitud,

@@ -16,6 +16,26 @@
       {{ apiError }}
     </div>
 
+    <!-- Radicado de salida -->
+    <div
+      class="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-5 py-4 flex flex-wrap items-center justify-between gap-3"
+    >
+      <div>
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Consecutivo de salida</p>
+        <p v-if="radicadoSalida" class="text-base font-bold font-mono text-[#1A4972]">{{ radicadoSalida }}</p>
+        <p v-else class="text-sm text-gray-500">Aún no se ha generado. Al generarlo queda reservado para esta solicitud.</p>
+      </div>
+      <button
+        v-if="!radicadoSalida"
+        type="button"
+        @click="generarRadicado"
+        :disabled="respuestaLoading"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#1A4972] hover:bg-[#153b5c] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Generar
+      </button>
+    </div>
+
     <!-- Vista de lectura: respuesta ya registrada -->
     <template v-if="respuesta && !editando">
       <div class="rounded-xl border border-gray-200 overflow-hidden mb-4">
@@ -171,6 +191,7 @@
     PaperClipIcon,
     PencilSquareIcon,
     ArrowDownTrayIcon,
+    HashtagIcon,
   } from '@heroicons/vue/24/outline'
   import FileUpload from '@/shared/components/common/FileUpload.vue'
   import { useSolicitudes } from '@/shared/composables/useSolicitudes'
@@ -181,11 +202,25 @@
   })
 
   const respuesta = defineModel('respuesta', { default: null })
+  const radicadoSalida = defineModel('radicadoSalida', { default: null })
 
   // estado-changed: { estado, historial } cuando guardar la respuesta cambia el estado de la solicitud
   const emit = defineEmits(['estado-changed'])
 
-  const { crearRespuesta, editarRespuesta, respuestaLoading, apiError } = useSolicitudes()
+  const { crearRespuesta, editarRespuesta, generarRadicadoSalida, respuestaLoading, apiError } = useSolicitudes()
+
+  async function generarRadicado() {
+    const resultado = await generarRadicadoSalida(props.solicitudId)
+    if (!resultado) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'No se pudo generar',
+        text: apiError.value || 'Ocurrió un error al generar el radicado de salida.',
+      })
+      return
+    }
+    radicadoSalida.value = resultado.radicado_salida
+  }
 
   // ─── Constantes (solo para vista de lectura) ────────────────────────────────
 
