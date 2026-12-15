@@ -10,7 +10,8 @@
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Dirección</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Expediente</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Estado</th>
-        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Asignados</th>
+        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Respuesta</th>
+        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Fecha respuesta</th>
         <th scope="col" class="relative py-3.5 pr-4 pl-3 sm:pr-0">
           <span class="sr-only">Ver</span>
         </th>
@@ -63,12 +64,14 @@
           <Badge :color="solicitud.estado?.class">{{ solicitud.estado?.nombre }}</Badge>
         </td>
 
-        <!-- Asignados -->
-        <td class="px-3 py-3 text-sm text-gray-700 max-w-[160px]">
-          <span v-if="solicitud.asignados?.length" class="truncate block" :title="solicitud.asignados.map(a => a.name).join(', ')">
-            {{ solicitud.asignados.map(a => a.name).join(', ') }}
-          </span>
-          <span v-else class="text-gray-300">—</span>
+        <!-- Respuesta (radicado de salida o "NO REQUIERE RESPUESTA") -->
+        <td class="px-3 py-3 text-sm whitespace-nowrap text-gray-700">
+          {{ solicitud.respuesta }}
+        </td>
+
+        <!-- Fecha respuesta -->
+        <td class="px-3 py-3 text-sm whitespace-nowrap text-gray-700">
+          {{ solicitud.fecha_respuesta }}
         </td>
 
         <!-- Acción ver detalle -->
@@ -86,7 +89,7 @@
 
       <!-- Estado vacío -->
       <tr v-if="!solicitudes.length">
-        <td colspan="10" class="py-12 text-center text-sm text-gray-400">
+        <td colspan="11" class="py-12 text-center text-sm text-gray-400">
           No se encontraron solicitudes para los filtros seleccionados.
         </td>
       </tr>
