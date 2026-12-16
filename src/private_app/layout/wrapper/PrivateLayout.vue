@@ -45,20 +45,34 @@
     </TransitionRoot>
 
     <!-- Static sidebar for desktop -->
-    <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
+    <div :class="[collapsed ? 'lg:w-20' : 'lg:w-72', 'hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:flex-col transition-[width] duration-200']">
       <!-- Sidebar component, swap this element with another sidebar if you like -->
-      <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-gray-900 px-6">
+      <div :class="[collapsed ? 'px-3' : 'px-6', 'flex grow flex-col gap-y-5 overflow-y-auto overflow-x-hidden bg-gray-900']">
         <div class="flex h-16 shrink-0 items-center justify-center">
-          <img class="h-14 w-auto" src="@/assets/logo-removebg.png" alt="Curaduria 2 Barranquilla" />
+          <img :class="[collapsed ? 'h-10' : 'h-14', 'w-auto object-contain']" src="@/assets/logo-removebg.png" alt="Curaduria 2 Barranquilla" />
+        </div>
+        <!-- Botón para contraer/expandir el menú (solo icono) -->
+        <div :class="[collapsed ? 'justify-center' : 'justify-between items-center', 'flex shrink-0']">
+          <span :class="[collapsed ? 'hidden' : 'text-sm text-white font-bold']">Ventanilla Unica</span>
+          <button
+            type="button"
+            class="rounded-md p-1.5 text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer"
+            :title="collapsed ? 'Expandir menú' : 'Contraer menú'"
+            @click="toggleCollapsed"
+          >
+            <span class="sr-only">{{ collapsed ? 'Expandir menú' : 'Contraer menú' }}</span>
+            <ChevronDoubleRightIcon v-if="collapsed" class="size-5" aria-hidden="true" />
+            <ChevronDoubleLeftIcon v-else class="size-5" aria-hidden="true" />
+          </button>
         </div>
         <nav class="flex flex-1 flex-col">
           <ul role="list" class="flex flex-1 flex-col gap-y-7">
             <li>
-              <MenuItems @logout="handleLogout"/>
+              <MenuItems :collapsed="collapsed" @logout="handleLogout"/>
             </li>
-            <li class="-mx-6 mt-auto">
-              <RouterLink to="/profile" class="flex items-center gap-x-4 px-6 py-3 text-sm/6 font-semibold text-white hover:bg-gray-800">
-                <ActiveUser/>
+            <li :class="[collapsed ? '-mx-3' : '-mx-6', 'mt-auto']">
+              <RouterLink to="/profile" :class="[collapsed ? 'justify-center px-0' : 'px-6', 'flex items-center gap-x-4 py-3 text-sm/6 font-semibold text-white hover:bg-gray-800']">
+                <ActiveUser :collapsed="collapsed"/>
               </RouterLink>
             </li>
           </ul>
@@ -77,7 +91,7 @@
       </RouterLink>
     </div>
 
-    <main class="pb-5 lg:pl-72">
+    <main :class="[collapsed ? 'lg:pl-20' : 'lg:pl-72', 'pb-5 transition-[padding] duration-200']">
       <div>
         <!-- Contenido de las rutas -->
         <RouterView />
@@ -89,7 +103,7 @@
 <script setup>
   import { ref } from 'vue'
   import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from '@headlessui/vue'
-  import { Bars3Icon, XMarkIcon } from '@heroicons/vue/24/outline'
+  import { Bars3Icon, XMarkIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon } from '@heroicons/vue/24/outline'
   import { RouterLink, RouterView, useRouter } from 'vue-router'
   import { useAuth } from '@/shared/composables/useAuth'
   import { useSessionTimeout } from '@/shared/composables/useSessionTimeout'
@@ -100,6 +114,14 @@
   const router = useRouter()
 
   const sidebarOpen = ref(false)
+
+  // Menú de escritorio contraído (solo iconos). Se recuerda entre sesiones en el navegador.
+  const COLLAPSED_KEY = 'sidebar_collapsed'
+  const collapsed = ref(localStorage.getItem(COLLAPSED_KEY) === '1')
+  const toggleCollapsed = () => {
+    collapsed.value = !collapsed.value
+    localStorage.setItem(COLLAPSED_KEY, collapsed.value ? '1' : '0')
+  }
 
   const handleLogout = async () => {
     const success = await logout()
