@@ -11,6 +11,7 @@
       <p class="text-sm font-medium" :class="active ? 'text-gray-900' : 'text-gray-500'">{{ label }}</p>
       <p v-if="formattedDate" class="text-xs text-gray-500 mt-0.5">{{ formattedDate }}</p>
       <p v-else class="text-xs text-gray-500 mt-0.5 italic">Pendiente</p>
+      <p v-if="detail" class="text-xs text-gray-600 mt-0.5">{{ detail }}</p>
     </div>
   </div>
 </template>
@@ -21,6 +22,7 @@ import { computed } from 'vue'
 const props = withDefaults(defineProps<{
   label: string
   date?: string
+  detail?: string
   active?: boolean
   isLast?: boolean
 }>(), {

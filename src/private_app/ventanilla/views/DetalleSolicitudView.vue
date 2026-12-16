@@ -336,9 +336,10 @@
             <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">Línea de Tiempo</h3>
             <div class="flex flex-col gap-0">
               <TimelineItem v-for="historial in solicitud.historial_estados" :key="historial.id"
-                :label="historial.estado_nombre"
+                :label="historial.traslado_id ? 'Traslado a tercero' : historial.estado_nombre"
                 :date="formatDateOnly(historial.fecha)"
-                :active="historial.estado_id === solicitud.estado.id"
+                :detail="historial.traslado_id ? historial.observaciones : ''"
+                :active="!historial.traslado_id && historial.estado_id === solicitud.estado.id"
                 :isLast="historial.id === solicitud.historial_estados[solicitud.historial_estados.length - 1]?.id"
               />
             </div>
