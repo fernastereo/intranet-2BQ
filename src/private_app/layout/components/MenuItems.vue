@@ -1,15 +1,17 @@
 <template>
   <ul role="list" class="-mx-2 space-y-1">
     <li v-for="item in navigation" :key="item.name">
-      <RouterLink :to="item.href" :class="[isActive(item.href) ? 'bg-gray-800 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white', 'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold']">
+      <RouterLink :to="item.href" :title="collapsed ? item.name : undefined" :class="[isActive(item.href) ? 'bg-gray-800 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white', collapsed ? 'justify-center' : '', 'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold']">
         <component :is="item.icon" class="size-6 shrink-0" aria-hidden="true" />
-        {{ item.name }}
+        <span v-if="!collapsed">{{ item.name }}</span>
+        <span v-else class="sr-only">{{ item.name }}</span>
       </RouterLink>
     </li>
     <li>
-      <button @click="$emit('logout')" class="text-gray-400 hover:bg-gray-800 hover:text-white group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold cursor-pointer">
+      <button @click="$emit('logout')" :title="collapsed ? 'Cerrar Sesión' : undefined" :class="[collapsed ? 'justify-center w-full' : '', 'text-gray-400 hover:bg-gray-800 hover:text-white group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold cursor-pointer']">
         <ArrowRightStartOnRectangleIcon class="size-6 shrink-0"/>
-        Cerrar Sesión
+        <span v-if="!collapsed">Cerrar Sesión</span>
+        <span v-else class="sr-only">Cerrar Sesión</span>
       </button>
     </li>
   </ul>
@@ -22,6 +24,11 @@
   
   // Definir el emit
   const emit = defineEmits(['logout'])
+
+  // Modo colapsado (solo iconos): lo usa el menú de escritorio
+  defineProps({
+    collapsed: { type: Boolean, default: false },
+  })
   
   const route = useRoute()
   

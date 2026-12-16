@@ -12,6 +12,7 @@
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Estado</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Respuesta</th>
         <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Fecha respuesta</th>
+        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Asignados</th>
         <th scope="col" class="relative py-3.5 pr-4 pl-3 sm:pr-0">
           <span class="sr-only">Ver</span>
         </th>
@@ -38,8 +39,10 @@
         </td>
 
         <!-- Solicitante -->
-        <td class="px-3 py-3 text-sm whitespace-nowrap text-gray-700 uppercase">
-          {{ titular(solicitud.responsables)?.nombre ?? '—' }}
+        <td class="px-3 py-3 text-sm text-gray-700 uppercase max-w-[225px]">
+          <span class="block truncate" :title="titular(solicitud.responsables)?.nombre">
+            {{ titular(solicitud.responsables)?.nombre ?? '—' }}
+          </span>
         </td>
 
         <!-- Identificación -->
@@ -74,6 +77,14 @@
           {{ solicitud.fecha_respuesta }}
         </td>
 
+        <!-- Asignados -->
+        <td class="px-3 py-3 text-sm text-gray-700 max-w-[160px]">
+          <span v-if="solicitud.asignados?.length" class="truncate block" :title="solicitud.asignados.map(a => a.name).join(', ')">
+            {{ solicitud.asignados.map(a => a.name).join(', ') }}
+          </span>
+          <span v-else class="text-gray-300">—</span>
+        </td>
+
         <!-- Acción ver detalle -->
         <td class="relative py-3 pr-4 pl-3 text-right text-sm font-medium whitespace-nowrap sm:pr-0">
           <RouterLink
@@ -89,7 +100,7 @@
 
       <!-- Estado vacío -->
       <tr v-if="!solicitudes.length">
-        <td colspan="11" class="py-12 text-center text-sm text-gray-400">
+        <td colspan="12" class="py-12 text-center text-sm text-gray-400">
           No se encontraron solicitudes para los filtros seleccionados.
         </td>
       </tr>

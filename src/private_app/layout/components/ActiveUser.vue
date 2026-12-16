@@ -4,14 +4,14 @@
     v-else
     :to="{ name: 'perfil' }"
     title="Mi perfil"
-    class="flex items-center gap-x-4 md:py-3 rounded-md hover:bg-gray-800"
+    :class="[collapsed ? 'justify-center' : '', 'flex items-center gap-x-4 md:py-3 rounded-md hover:bg-gray-800']"
   >
     <span class="sr-only">Mi perfil</span>
     <img v-if="profile?.avatar" class="size-8 rounded-full bg-gray-800 object-cover" :src="profile.avatar" :alt="`${profile.name} avatar`" />
     <div v-else class="size-8 rounded-full bg-gray-400 flex justify-center items-center">
       <span class="text-gray-900">{{ getUserInitials(profile?.name) }}</span>
     </div>
-    <span class="hidden md:block" aria-hidden="true">{{ profile?.name }}</span>
+    <span v-if="!collapsed" class="hidden md:block" aria-hidden="true">{{ profile?.name }}</span>
   </RouterLink>
 </template>
 
@@ -21,6 +21,10 @@
   import { useAuth } from '@/shared/composables/useAuth'
   import { useProfile } from '@/shared/composables/useProfile'
   import LoadingSpinner from '@/shared/components/common/LoadingSpinner.vue'
+
+  defineProps({
+    collapsed: { type: Boolean, default: false },
+  })
 
   const isLoading = ref(false);
 
