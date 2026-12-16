@@ -118,6 +118,15 @@
                 v-model:radicado-salida="solicitudData.radicado_salida"
                 @estado-changed="handleEstadoChanged"
               />
+
+              <!-- Traslados a terceros: solo cuando la solicitud ya tiene su respuesta registrada -->
+              <TrasladosSection
+                v-if="solicitudData.respuesta"
+                class="mt-10 pt-8 border-t border-gray-200"
+                :solicitudId="id"
+                v-model:traslados="solicitudData.traslados"
+                @traslado-enviado="handleTrasladoEnviado"
+              />
             </div>
 
           </div>
@@ -229,9 +238,10 @@
             <TimelineItem
               v-for="historial in solicitudData.historial_estados"
               :key="historial.id"
-              :label="historial.estado_nombre"
+              :label="historial.traslado_id ? 'Traslado a tercero' : historial.estado_nombre"
               :date="formatDateOnly(historial.fecha)"
-              :active="historial.estado_id === solicitudData.estado?.id"
+              :detail="historial.traslado_id ? historial.observaciones : ''"
+              :active="!historial.traslado_id && historial.estado_id === solicitudData.estado?.id"
               :isLast="historial.id === solicitudData.historial_estados[solicitudData.historial_estados.length - 1].id"
             />
           </div>
@@ -252,6 +262,8 @@
   import ComentariosSection from '@/private_app/ventanilla/shared/components/ComentariosSection.vue'
   import AsignacionesSection from '@/private_app/ventanilla/shared/components/AsignacionesSection.vue'
   import RespuestaSection from '@/private_app/ventanilla/shared/components/RespuestaSection.vue'
+  import TrasladosSection from '@/private_app/ventanilla/shared/components/TrasladosSection.vue'
+  import { hoyColombia } from '@/shared/utils/fechas'
   import EstadoSelector from '@/private_app/ventanilla/shared/components/EstadoSelector.vue'
   import Sticker from '@/shared/components/solicitud/Sticker.vue'
   import { useSolicitudEditForm } from '@/shared/composables/useSolicitudEditForm'
@@ -379,6 +391,22 @@
       ...solicitudData.value,
       estado,
       historial_estados: [historial, ...(solicitudData.value?.historial_estados ?? [])],
+    }
+  }
+
+  // Al enviar un traslado el backend deja una línea en el historial (sin cambiar el estado). Se refleja
+  // aquí sin recargar; el id sintético evita choques con los ids reales del historial.
+  function handleTrasladoEnviado(traslado) {
+    solicitudData.value = {
+      ...solicitudData.value,
+      historial_estados: [{
+        id: `traslado-${traslado.id}`,
+        fecha: hoyColombia(),
+        estado_id: solicitudData.value?.estado?.id,
+        estado_nombre: solicitudData.value?.estado?.nombre,
+        observaciones: `Traslado enviado a ${traslado.destinatario_nombre} (radicado ${traslado.radicado_salida})`,
+        traslado_id: traslado.id,
+      }, ...(solicitudData.value?.historial_estados ?? [])],
     }
   }
 

@@ -30,6 +30,12 @@ const router = createRouter({
           component: () => import('@/public_app/solicitud/views/ConsultarSolicitudView.vue')
         },
         {
+          // Acceso del tercero a un traslado: /#/traslado?codigo=...
+          path: '/traslado',
+          name: 'traslado',
+          component: () => import('@/public_app/solicitud/views/TrasladoView.vue')
+        },
+        {
           path: '/solicitud/:solicitud_id',
           name: 'detalle-solicitud',
           component: () => import('@/public_app/solicitud/views/DetalleSolicitudView.vue'),
