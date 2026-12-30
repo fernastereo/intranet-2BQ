@@ -149,15 +149,33 @@ export function useSolicitudEditForm(id) {
         return false
       }
 
+      let adjuntosOk = true
+      let adjuntosError = ''
       if (form.value.archivos?.length) {
-        await agregarAdjuntos(id, form.value.archivos)
-        form.value.archivos = []
+        const subida = await agregarAdjuntos(id, form.value.archivos)
+        if (subida) {
+          form.value.archivos = []
+        } else {
+          adjuntosOk = false
+          adjuntosError = apiError.value || 'No se pudieron subir los archivos adjuntos.'
+        }
       }
 
       const refreshed = await getSolicitud(id, false)
       if (refreshed) {
         solicitudData.value = refreshed
         populateForm(refreshed)
+      }
+
+      if (!adjuntosOk) {
+        // Los datos se guardaron, pero los archivos no: no mostrar "éxito" engañoso.
+        Swal.fire({
+          icon: 'error',
+          title: 'Datos guardados, pero los archivos no se subieron',
+          text: adjuntosError,
+          showConfirmButton: true,
+        })
+        return false
       }
 
       return true
